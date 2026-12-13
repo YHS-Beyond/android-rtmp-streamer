@@ -1,0 +1,85 @@
+package com.example.rtmp
+
+import com.example.rtmp.stream.AudioToggles
+import com.example.rtmp.stream.ConfigError
+import com.example.rtmp.stream.StreamConfig
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class StreamConfigTest {
+
+    @Test
+    fun `endpoint joins server and key with a single slash`() {
+        assertEquals(
+            "rtmp://host/live/abc",
+            StreamConfig.buildEndpoint("rtmp://host/live/", "/abc"),
+        )
+    }
+
+    @Test
+    fun `endpoint keeps query string in key`() {
+        assertEquals(
+            "rtmp://host/live/stream?txSecret=1",
+            StreamConfig.buildEndpoint("rtmp://host/live", "stream?txSecret=1"),
+        )
+    }
+
+    @Test
+    fun `endpoint returns server when key is blank`() {
+        assertEquals("rtmp://host/live", StreamConfig.buildEndpoint(" rtmp://host/live ", "  "))
+    }
+
+    @Test
+    fun `validation rejects non rtmp scheme`() {
+        val error = StreamConfig(serverUrl = "http://host/live").validationError()
+        assertEquals(ConfigError.BAD_SCHEME, error)
+    }
+
+    @Test
+    fun `validation rejects blank server`() {
+        assertEquals(ConfigError.MISSING_SERVER, StreamConfig().validationError())
+    }
+
+    @Test
+    fun `validation rejects whitespace inside the url`() {
+        assertEquals(
+            ConfigError.WHITESPACE,
+            StreamConfig(serverUrl = "rtmp://host /live").validationError(),
+        )
+    }
+
+    @Test
+    fun `validation rejects video and audio both off`() {
+        val config = StreamConfig(
+            serverUrl = "rtmp://host/live",
+            videoEnabled = false,
+            audio = AudioToggles(internalEnabled = false, micEnabled = false),
+        )
+        assertEquals(ConfigError.NOTHING_ENABLED, config.validationError())
+    }
+
+    @Test
+    fun `validation accepts video only`() {
+        val config = StreamConfig(
+            serverUrl = "rtmp://host/live",
+            videoEnabled = true,
+            audio = AudioToggles(internalEnabled = false, micEnabled = false),
+        )
+        assertNull(config.validationError())
+    }
+
+    @Test
+    fun `recommended bitrate follows resolution and fps`() {
+        assertEquals(2_765_000, StreamConfig.recommendedBitrate(1280, 720, 30))
+        assertEquals(6_221_000, StreamConfig.recommendedBitrate(1920, 1080, 30))
+    }
+
+    @Test
+    fun `stream output is always portrait`() {
+        val config = StreamConfig(serverUrl = "rtmp://h/l", width = 1920, height = 1080)
+        assertEquals(1080, config.outputWidth)
+        assertEquals(1920, config.outputHeight)
+        assertEquals(90, config.rotation)
+    }
+}

@@ -1,0 +1,55 @@
+package com.example.rtmp.stream
+
+/** Reasons a configuration cannot be streamed; mapped to UI strings by the caller. */
+enum class ConfigError { MISSING_SERVER, BAD_SCHEME, WHITESPACE, NOTHING_ENABLED }
+
+data class StreamConfig(
+    val serverUrl: String = "",
+    val streamKey: String = "",
+    val videoEnabled: Boolean = true,
+    val videoSource: VideoSourceType = VideoSourceType.CAMERA_BACK,
+    val width: Int = 1920,
+    val height: Int = 1080,
+    val fps: Int = 30,
+    val videoBitrate: Int = 2_500_000,
+    val antiBanding: AntiBanding = AntiBanding.AUTO,
+    val audio: AudioToggles = AudioToggles(),
+    val sampleRate: Int = 48_000,
+    val stereo: Boolean = true,
+    val audioBitrate: Int = 128_000,
+    val retries: Int = 10,
+) {
+    /** The app always streams in portrait; the encoder gets the landscape base size rotated by 90°. */
+    val rotation: Int get() = 90
+
+    val outputWidth: Int get() = height
+    val outputHeight: Int get() = width
+
+    fun endpoint(): String = buildEndpoint(serverUrl, streamKey)
+
+    fun validationError(): ConfigError? = when {
+        serverUrl.isBlank() -> ConfigError.MISSING_SERVER
+        !serverUrl.startsWith("rtmp://") && !serverUrl.startsWith("rtmps://") ->
+            ConfigError.BAD_SCHEME
+        serverUrl.any { it.isWhitespace() } -> ConfigError.WHITESPACE
+        !videoEnabled && !audio.anyEnabled -> ConfigError.NOTHING_ENABLED
+        else -> null
+    }
+
+    companion object {
+        fun buildEndpoint(server: String, key: String): String {
+            val base = server.trim().trimEnd('/')
+            val stream = key.trim().trimStart('/')
+            return if (stream.isEmpty()) base else "$base/$stream"
+        }
+
+        /**
+         * Recommended H.264 bitrate: 0.1 bit per pixel per frame, rounded up to the next kbps
+         * so no fraction of the calculated bandwidth is lost.
+         */
+        fun recommendedBitrate(width: Int, height: Int, fps: Int): Int {
+            val kbps = (width.toLong() * height * fps + 9_999) / 10_000
+            return kbps.coerceAtLeast(300).toInt() * 1000
+        }
+    }
+}
