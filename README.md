@@ -4,12 +4,6 @@
 
 界面用 Jetpack Compose + Material 3 编写，支持深色 / 浅色 / 跟随系统主题。
 
-<p align="center">
-  <img src="docs/icon-final.png" width="200" alt="应用图标" />
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/splash-preview.png" width="200" alt="启动画面" />
-</p>
-
 ## 功能
 
 - **视频源**：后置相机 / 前置相机 / 屏幕录制，直播开始前选择（直播中锁定，避免编码器重配导致断流）
