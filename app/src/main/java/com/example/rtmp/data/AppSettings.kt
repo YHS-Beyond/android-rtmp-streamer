@@ -17,7 +17,14 @@ class AppSettings(context: Context) {
         prefs.edit { putString(KEY_THEME, mode.name) }
     }
 
+    fun batteryTipDismissed(): Boolean = prefs.getBoolean(KEY_BATTERY_TIP_DISMISSED, false)
+
+    fun setBatteryTipDismissed(dismissed: Boolean) {
+        prefs.edit { putBoolean(KEY_BATTERY_TIP_DISMISSED, dismissed) }
+    }
+
     private companion object {
         const val KEY_THEME = "theme_mode"
+        const val KEY_BATTERY_TIP_DISMISSED = "battery_tip_dismissed"
     }
 }

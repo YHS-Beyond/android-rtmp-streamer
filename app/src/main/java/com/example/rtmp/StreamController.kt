@@ -151,11 +151,7 @@ class StreamController(private val context: Context) {
     fun setVideoSource(source: VideoSourceType) {
         if (_config.value.videoSource == source) return
         val engine = _engine.value
-        if (engine?.isStreaming == true) {
-            updateConfig { it.copy(videoSource = source) }
-            engine.switchVideoSource(source)
-            return
-        }
+        if (engine?.isStreaming == true) return // sources are locked while live
         updateConfig { it.copy(videoSource = source) }
         normalizeForSource(source)
         if (engine != null) {

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,13 +26,19 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.rtmp.R
+import com.example.rtmp.BuildConfig
 import com.example.rtmp.data.ThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,6 +53,8 @@ fun AppSettingsScreen(
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
+    var showLicenses by remember { mutableStateOf(false) }
+    val licenses = stringResource(R.string.settings_licenses_body).split("\n")
     Scaffold(
         topBar = {
             TopAppBar(
@@ -107,19 +116,53 @@ fun AppSettingsScreen(
 
             Spacer(Modifier.height(24.dp))
             SettingsSectionTitle(stringResource(R.string.settings_about))
-            SettingRow(title = stringResource(R.string.settings_version), subtitle = "1.0", onClick = null)
+            SettingRow(
+                title = stringResource(R.string.settings_version),
+                subtitle = BuildConfig.VERSION_NAME,
+                onClick = null,
+            )
             SettingRow(
                 title = stringResource(R.string.settings_engine),
                 subtitle = stringResource(R.string.settings_engine_value),
                 onClick = null,
             )
             SettingRow(
-                title = stringResource(R.string.settings_icon_credit),
-                subtitle = stringResource(R.string.settings_icon_credit_value),
+                title = stringResource(R.string.settings_licenses),
+                subtitle = stringResource(R.string.settings_licenses_value),
+                onClick = { showLicenses = true },
+            )
+            SettingRow(
+                title = stringResource(R.string.settings_privacy),
+                subtitle = stringResource(R.string.settings_privacy_value),
                 onClick = null,
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.settings_copyright),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.outline,
             )
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    if (showLicenses) {
+        AlertDialog(
+            onDismissRequest = { showLicenses = false },
+            title = { Text(stringResource(R.string.settings_licenses)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (line in licenses) {
+                        Text(line, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLicenses = false }) {
+                    Text(stringResource(R.string.action_done))
+                }
+            },
+        )
     }
 }
 

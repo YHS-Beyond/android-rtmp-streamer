@@ -57,7 +57,6 @@ class MainActivity : ComponentActivity() {
     private var engine: RtmpEngine? = null
     private var bound = false
     private var pendingStart = false
-    private var pendingScreenSwitch = false
 
     private var batteryExempt by mutableStateOf(false)
     private var notificationsEnabled by mutableStateOf(false)
@@ -81,17 +80,12 @@ class MainActivity : ComponentActivity() {
             service?.startScreenCapture(result.resultCode, data) == true
         if (granted) {
             controller.reprepareIfIdle()
-            if (pendingScreenSwitch) {
-                pendingScreenSwitch = false
-                controller.setVideoSource(VideoSourceType.SCREEN)
-            }
             if (pendingStart) {
                 pendingStart = false
                 startStream()
             }
         } else {
             pendingStart = false
-            pendingScreenSwitch = false
             toast(getString(R.string.toast_projection_cancelled))
         }
     }
@@ -142,11 +136,13 @@ class MainActivity : ComponentActivity() {
                         },
                         projectionGranted = projectionGranted,
                         batteryExempt = batteryExempt,
+                        batteryTipDismissed = viewModel.batteryTipDismissed,
+                        onDismissBatteryTip = viewModel::dismissBatteryTip,
                         notificationsEnabled = notificationsEnabled,
                         onOpenNotificationSettings = ::openNotificationSettings,
                         onStartRequested = ::requestStart,
                         onStopRequested = { controller.stop() },
-                        onSelectVideoSource = ::selectVideoSource,
+                        onSelectVideoSource = controller::setVideoSource,
                         onOpenBatterySettings = ::openBatterySettings,
                     )
                 }
@@ -214,19 +210,6 @@ class MainActivity : ComponentActivity() {
             return
         }
         startStream()
-    }
-
-    /** Screen capture needs a projection token, which is only requested when it is actually needed. */
-    private fun selectVideoSource(type: VideoSourceType) {
-        val streaming = controller.state.value is StreamState.Live ||
-            controller.state.value is StreamState.Connecting ||
-            controller.state.value is StreamState.Reconnecting
-        if (type == VideoSourceType.SCREEN && streaming && !controller.projectionAvailable.value) {
-            pendingScreenSwitch = true
-            launchProjection()
-            return
-        }
-        controller.setVideoSource(type)
     }
 
     private fun startStream() {

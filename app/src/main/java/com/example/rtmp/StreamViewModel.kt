@@ -21,10 +21,18 @@ class StreamViewModel(application: Application) : AndroidViewModel(application) 
     var themeMode by mutableStateOf(settings.themeMode())
         private set
 
+    var batteryTipDismissed by mutableStateOf(settings.batteryTipDismissed())
+        private set
+
     fun selectThemeMode(mode: ThemeMode) {
         if (themeMode == mode) return
         themeMode = mode
         settings.saveThemeMode(mode)
+    }
+
+    fun dismissBatteryTip() {
+        batteryTipDismissed = true
+        settings.setBatteryTipDismissed(true)
     }
 
     override fun onCleared() {

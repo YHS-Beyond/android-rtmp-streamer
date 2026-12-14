@@ -43,14 +43,13 @@ internal fun VideoCard(
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionTitle(stringResource(R.string.section_video), Modifier.weight(1f))
-            Switch(checked = config.videoEnabled, onCheckedChange = controller::setVideoEnabled)
+            Switch(
+                checked = config.videoEnabled,
+                onCheckedChange = controller::setVideoEnabled,
+                enabled = !streaming,
+            )
         }
         if (!config.videoEnabled) {
-            Text(
-                stringResource(R.string.video_disabled_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
-            )
             return@SectionCard
         }
 
@@ -62,9 +61,17 @@ internal fun VideoCard(
                 SegmentedButton(
                     selected = config.videoSource == type,
                     onClick = { onSelectVideoSource(type) },
+                    enabled = !streaming,
                     shape = SegmentedButtonDefaults.itemShape(index, sources.size),
                 ) { Text(sourceLabel(type), style = MaterialTheme.typography.labelMedium) }
             }
+        }
+        if (streaming) {
+            Text(
+                stringResource(R.string.streaming_lock_hint),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.outline,
+            )
         }
         if (config.videoSource == VideoSourceType.SCREEN && !projectionGranted) {
             Text(

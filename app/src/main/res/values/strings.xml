@@ -28,7 +28,8 @@
 
     <!-- 视频 -->
     <string name="section_video">视频</string>
-    <string name="video_disabled_hint">已关闭 · 只推音频（息屏可继续）</string>
+    <string name="streaming_lock_hint">直播中已锁定视频源与编码参数（码率、音量、音源仍可调）</string>
+    <string name="streaming_internal_needs_projection">直播中开启内置音频需要投屏授权，请先停止直播授权后再开</string>
     <string name="source_camera_back">后摄</string>
     <string name="source_camera_front">前摄</string>
     <string name="source_screen">屏幕</string>
@@ -75,7 +76,6 @@
     <string name="audio_only_title">仅音频直播</string>
     <string name="audio_only_summary">%1$s · AAC %2$d kHz · %3$s</string>
     <string name="audio_only_stats">%1$s · %2$s</string>
-    <string name="audio_only_screen_off_hint">息屏后继续推流：内置音频与麦克风均保持</string>
 
     <!-- 设置 -->
     <string name="settings_title">设置</string>
@@ -86,7 +86,11 @@
     <string name="settings_streaming">推流</string>
     <string name="settings_battery">忽略电池优化</string>
     <string name="settings_battery_exempt">已允许后台运行，无需重复设置</string>
-    <string name="settings_battery_optimized">未优化 · 长时间息屏推流可能被系统中断</string>
+    <string name="settings_battery_optimized">未优化 · 长时间息屏推流可能被系统中断，屏幕源必断</string>
+    <string name="battery_warning_title">建议忽略电池优化</string>
+    <string name="battery_warning_body">设置后除屏幕源外，其他源可继续在后台推流</string>
+    <string name="battery_warning_action">去设置</string>
+    <string name="battery_warning_dismiss">不再提示</string>
     <string name="settings_notifications">通知</string>
     <string name="settings_notifications_on">已允许 · 推流时显示状态与停止按钮</string>
     <string name="settings_notifications_off">未允许 · 前台服务通知会被隐藏，推流中看不到停止按钮</string>
@@ -94,8 +98,12 @@
     <string name="settings_version">版本</string>
     <string name="settings_engine">推流内核</string>
     <string name="settings_engine_value">RootEncoder 2.8.2 · Apache-2.0</string>
-    <string name="settings_icon_credit">图标</string>
-    <string name="settings_icon_credit_value">icons8.com</string>
+    <string name="settings_licenses">开源许可</string>
+    <string name="settings_licenses_value">查看第三方组件与协议</string>
+    <string name="settings_licenses_body">AndroidX · Apache-2.0\nKotlin / Coroutines · Apache-2.0\nJetpack Compose / Material 3 · Apache-2.0\nRootEncoder 2.8.2 · Apache-2.0\nMaterial Icons · Apache-2.0\n应用图标 · icons8.com（免费授权，保留出处）</string>
+    <string name="settings_privacy">隐私说明</string>
+    <string name="settings_privacy_value">不收集任何数据；配置仅保存在本机，推流内容直接发送到你填写的服务器</string>
+    <string name="settings_copyright">© 2026 YHS</string>
 
     <!-- 通知 -->
     <string name="channel_stream_status">推流状态</string>

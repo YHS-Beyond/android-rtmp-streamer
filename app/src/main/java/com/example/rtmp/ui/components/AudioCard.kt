@@ -43,6 +43,7 @@ internal fun AudioCard(
     config: StreamConfig,
     capabilities: DeviceCapabilities?,
     streaming: Boolean,
+    projectionGranted: Boolean,
     controller: StreamController,
     onPicker: (PickerState) -> Unit,
 ) {
@@ -60,6 +61,7 @@ internal fun AudioCard(
             label = stringResource(R.string.label_internal_audio),
             enabled = config.audio.internalEnabled,
             volume = config.audio.internalVolume,
+            switchEnabled = !streaming || projectionGranted,
             onToggle = { on ->
                 controller.setAudioToggles(config.audio.copy(internalEnabled = on))
             },
@@ -74,10 +76,18 @@ internal fun AudioCard(
                 color = MaterialTheme.colorScheme.outline,
             )
         }
+        if (streaming && !projectionGranted) {
+            Text(
+                stringResource(R.string.streaming_internal_needs_projection),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.outline,
+            )
+        }
         AudioToggleRow(
             label = stringResource(R.string.label_microphone),
             enabled = config.audio.micEnabled,
             volume = config.audio.micVolume,
+            switchEnabled = true,
             onToggle = { on -> controller.setAudioToggles(config.audio.copy(micEnabled = on)) },
             onVolume = { volume -> controller.setAudioToggles(config.audio.copy(micVolume = volume)) },
         )
@@ -154,6 +164,7 @@ private fun AudioToggleRow(
     label: String,
     enabled: Boolean,
     volume: Float,
+    switchEnabled: Boolean,
     onToggle: (Boolean) -> Unit,
     onVolume: (Float) -> Unit,
 ) {
@@ -165,7 +176,7 @@ private fun AudioToggleRow(
                 color = if (enabled) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.outline,
             )
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            Switch(checked = enabled, onCheckedChange = onToggle, enabled = switchEnabled)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Slider(

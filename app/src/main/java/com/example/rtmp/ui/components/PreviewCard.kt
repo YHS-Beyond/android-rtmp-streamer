@@ -159,12 +159,6 @@ internal fun AudioStatusCard(config: StreamConfig, state: StreamState, stats: Li
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.audio_only_screen_off_hint),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.outline,
-        )
     }
 }
 
