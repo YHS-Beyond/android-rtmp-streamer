@@ -5,14 +5,17 @@ import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.Context
 import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.content.pm.ActivityInfo
+import android.app.LocaleManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.LocaleList
 import android.provider.Settings
 import android.view.WindowManager
 import android.widget.Toast
@@ -37,6 +40,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rtmp.data.ThemeMode
+import com.example.rtmp.data.AppSettings
 import com.example.rtmp.service.StreamService
 import com.example.rtmp.stream.AudioRouter
 import com.example.rtmp.stream.RtmpEngine
@@ -47,11 +51,32 @@ import com.example.rtmp.util.text
 import com.example.rtmp.ui.AppRoot
 import com.example.rtmp.ui.theme.RTMPTheme
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
 
     private val viewModel: StreamViewModel by viewModels()
     private val controller get() = viewModel.controller
+    private var appliedLocaleTag: String? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        // Android 13+ uses the system per-app language (Settings → App → Language).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            super.attachBaseContext(newBase)
+            return
+        }
+        val tag = AppSettings(newBase).language().tag
+        val locale = Locale.forLanguageTag(tag)
+        Locale.setDefault(locale)
+        val config = Configuration(newBase.resources.configuration)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            config.setLocale(locale)
+        } else {
+            @Suppress("DEPRECATION")
+            config.locale = locale
+        }
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
 
     private var service: StreamService? = null
     private var engine: RtmpEngine? = null
@@ -112,6 +137,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_RTMP)
         super.onCreate(savedInstanceState)
+        ensureDefaultAppLocale()
+        appliedLocaleTag = currentLocaleTag()
         enableEdgeToEdge()
         applySystemBarAppearance()
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -138,6 +165,11 @@ class MainActivity : ComponentActivity() {
                         batteryExempt = batteryExempt,
                         batteryTipDismissed = viewModel.batteryTipDismissed,
                         onDismissBatteryTip = viewModel::dismissBatteryTip,
+                        language = viewModel.language,
+                        onLanguage = { value ->
+                            viewModel.selectLanguage(value)
+                            recreate()
+                        },
                         notificationsEnabled = notificationsEnabled,
                         onOpenNotificationSettings = ::openNotificationSettings,
                         onStartRequested = ::requestStart,
@@ -160,6 +192,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        syncLocaleAfterChange()
         batteryExempt = isIgnoringBatteryOptimizations()
         notificationsEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
         applySystemBarAppearance()
@@ -255,6 +288,41 @@ class MainActivity : ComponentActivity() {
     private fun isIgnoringBatteryOptimizations(): Boolean {
         val power = getSystemService(PowerManager::class.java)
         return power.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    /** First launch defaults to Chinese; afterwards the system per-app locale wins. */
+    private fun ensureDefaultAppLocale() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val settings = AppSettings(this)
+        if (settings.localeInitialized()) return
+        val manager = getSystemService(LocaleManager::class.java) ?: return
+        if (manager.applicationLocales.isEmpty) {
+            manager.applicationLocales = LocaleList.forLanguageTags("zh")
+        }
+        settings.markLocaleInitialized()
+    }
+
+    private fun currentLocaleTag(): String {
+        val configuration = resources.configuration
+        val locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            configuration.locales[0]
+        } else {
+            @Suppress("DEPRECATION")
+            configuration.locale
+        }
+        return locale.toLanguageTag()
+    }
+
+    /** Some ROMs change the app locale without recreating the activity; do it ourselves. */
+    private fun syncLocaleAfterChange() {
+        val tag = currentLocaleTag()
+        val previous = appliedLocaleTag
+        if (previous == null || previous == tag) {
+            appliedLocaleTag = tag
+            return
+        }
+        appliedLocaleTag = tag
+        recreate()
     }
 
     private fun openNotificationSettings() {

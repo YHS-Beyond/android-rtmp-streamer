@@ -1,141 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">RTMP 推流</string>
+    <string name="app_name">RTMP Streamer</string>
 
-    <!-- 通用 -->
-    <string name="action_settings">设置</string>
-    <string name="action_back">返回</string>
-    <string name="action_done">完成</string>
-    <string name="action_start">开始直播</string>
-    <string name="action_stop">停止直播</string>
+    <!-- Common -->
+    <string name="action_settings">Settings</string>
+    <string name="action_back">Back</string>
+    <string name="action_done">Done</string>
+    <string name="action_start">Start streaming</string>
+    <string name="action_stop">Stop streaming</string>
 
-    <!-- 状态 -->
-    <string name="state_idle">未连接</string>
-    <string name="state_preparing">准备中</string>
-    <string name="state_previewing">预览中</string>
-    <string name="state_connecting">连接中</string>
-    <string name="state_live">直播中</string>
-    <string name="state_reconnecting">重连中</string>
-    <string name="stat_dropped_frames">丢帧 %1$d</string>
-    <string name="capabilities_failed">未取到本机能力，已用默认值</string>
+    <!-- States -->
+    <string name="state_idle">Not connected</string>
+    <string name="state_preparing">Preparing</string>
+    <string name="state_previewing">Previewing</string>
+    <string name="state_connecting">Connecting</string>
+    <string name="state_live">Live</string>
+    <string name="state_reconnecting">Reconnecting</string>
+    <string name="stat_dropped_frames">Dropped %1$d</string>
+    <string name="capabilities_failed">Device capabilities unavailable, using defaults</string>
 
-    <!-- 服务器 -->
-    <string name="section_server">服务器</string>
-    <string name="label_server_url">服务器地址</string>
-    <string name="label_stream_key">串流密钥</string>
-    <string name="stream_key_show">显示密钥</string>
-    <string name="stream_key_hide">隐藏密钥</string>
+    <!-- Server -->
+    <string name="section_server">Server</string>
+    <string name="label_server_url">Server URL</string>
+    <string name="label_stream_key">Stream key</string>
+    <string name="stream_key_show">Show stream key</string>
+    <string name="stream_key_hide">Hide stream key</string>
 
-    <!-- 视频 -->
-    <string name="section_video">视频</string>
-    <string name="streaming_lock_hint">直播中已锁定视频源与编码参数（码率、音量、音源仍可调）</string>
-    <string name="streaming_internal_needs_projection">直播中开启内置音频需要投屏授权，请先停止直播授权后再开</string>
-    <string name="source_camera_back">后摄</string>
-    <string name="source_camera_front">前摄</string>
-    <string name="source_screen">屏幕</string>
-    <string name="screen_needs_projection">开始直播时会申请投屏授权，预览暂用后摄</string>
-    <string name="label_resolution">分辨率</string>
-    <string name="label_fps">帧率</string>
-    <string name="label_anti_banding">防闪烁</string>
-    <string name="label_video_bitrate">视频码率</string>
+    <!-- Video -->
+    <string name="section_video">Video</string>
+    <string name="streaming_lock_hint">Source and encoder settings are locked while live (bitrate, volume and audio source stay adjustable)</string>
+    <string name="streaming_internal_needs_projection">Internal audio needs screen-capture permission while live — stop streaming, grant it, then start again</string>
+    <string name="source_camera_back">Back</string>
+    <string name="source_camera_front">Front</string>
+    <string name="source_screen">Screen</string>
+    <string name="screen_needs_projection">Projection permission is requested when you start; the preview uses the back camera for now</string>
+    <string name="label_resolution">Resolution</string>
+    <string name="label_fps">Frame rate</string>
+    <string name="label_anti_banding">Anti-banding</string>
+    <string name="label_video_bitrate">Video bitrate</string>
     <string name="fps_value">%1$d fps</string>
     <string name="khz_value">%1$d kHz</string>
-    <string name="resolution_subtitle">本机相机支持 · 编码器上限 %1$d×%2$d</string>
-    <string name="resolution_badge_max">本机最高</string>
-    <string name="resolution_badge_default">推荐</string>
-    <string name="fps_subtitle">该分辨率下最高 %1$d fps</string>
-    <string name="anti_banding_subtitle">50 Hz 电网地区（中国、欧洲）选 50 Hz；美国、日本选 60 Hz</string>
-    <string name="anti_banding_auto">自动</string>
+    <string name="resolution_subtitle">Supported by this camera · encoder max %1$d×%2$d</string>
+    <string name="resolution_badge_max">Highest</string>
+    <string name="resolution_badge_default">Recommended</string>
+    <string name="fps_subtitle">Up to %1$d fps at this resolution</string>
+    <string name="anti_banding_subtitle">Use 50 Hz in 50 Hz regions (China, Europe); use 60 Hz in the US and Japan</string>
+    <string name="anti_banding_auto">Auto</string>
     <string name="anti_banding_50">50 Hz</string>
     <string name="anti_banding_60">60 Hz</string>
-    <string name="bitrate_range_hint">范围 %1$s – %2$s · 推荐 %3$s</string>
-    <string name="bitrate_title">视频码率</string>
-    <string name="bitrate_invalid">请输入数字</string>
-    <string name="bitrate_clamped">超出范围，已按上下限调整</string>
+    <string name="bitrate_range_hint">Range %1$s – %2$s · recommended %3$s</string>
+    <string name="bitrate_title">Video bitrate</string>
+    <string name="bitrate_invalid">Enter a number</string>
+    <string name="bitrate_clamped">Out of range, clamped to the limit</string>
     <string name="bitrate_unit_kbps">kbps</string>
     <string name="bitrate_unit_mbps">Mbps</string>
 
-    <!-- 音频 -->
-    <string name="section_audio">音频</string>
-    <string name="label_internal_audio">内置音频</string>
-    <string name="label_microphone">麦克风</string>
-    <string name="audio_advanced">高级（采样率 · 声道 · 音频码率）</string>
-    <string name="internal_audio_unsupported">内置音频（系统声音）需要 Android 10 及以上，本机将只使用麦克风</string>
-    <string name="label_sample_rate">采样率</string>
-    <string name="label_channels">声道</string>
-    <string name="channels_stereo">立体声</string>
-    <string name="channels_mono">单声道</string>
-    <string name="label_audio_bitrate">音频码率</string>
-    <string name="sample_rate_subtitle">来自本机 AAC 编码器</string>
-    <string name="channels_warning">单声道省一半音频带宽，纯人声够用</string>
-    <string name="audio_bitrate_subtitle">来自本机 AAC 编码器</string>
-    <string name="audio_mode_internal">系统声音</string>
-    <string name="audio_mode_mic">麦克风</string>
-    <string name="audio_mode_mix">内置 + 麦克风</string>
-    <string name="audio_mode_none">无音频</string>
-    <string name="audio_only_title">仅音频直播</string>
+    <!-- Audio -->
+    <string name="section_audio">Audio</string>
+    <string name="label_internal_audio">Internal audio</string>
+    <string name="label_microphone">Microphone</string>
+    <string name="audio_advanced">Advanced (sample rate · channels · audio bitrate)</string>
+    <string name="internal_audio_unsupported">Internal audio (system sound) requires Android 10+; this device will use the microphone only</string>
+    <string name="label_sample_rate">Sample rate</string>
+    <string name="label_channels">Channels</string>
+    <string name="channels_stereo">Stereo</string>
+    <string name="channels_mono">Mono</string>
+    <string name="label_audio_bitrate">Audio bitrate</string>
+    <string name="sample_rate_subtitle">Provided by the device AAC encoder</string>
+    <string name="channels_warning">Mono halves the audio bandwidth and is enough for voice</string>
+    <string name="audio_bitrate_subtitle">Provided by the device AAC encoder</string>
+    <string name="audio_mode_internal">System sound</string>
+    <string name="audio_mode_mic">Microphone</string>
+    <string name="audio_mode_mix">Internal + microphone</string>
+    <string name="audio_mode_none">No audio</string>
+    <string name="audio_only_title">Audio-only streaming</string>
     <string name="audio_only_summary">%1$s · AAC %2$d kHz · %3$s</string>
     <string name="audio_only_stats">%1$s · %2$s</string>
 
-    <!-- 设置 -->
-    <string name="settings_title">设置</string>
-    <string name="settings_theme">主题</string>
-    <string name="theme_light">浅色</string>
-    <string name="theme_dark">深色</string>
-    <string name="theme_system">跟随系统</string>
-    <string name="settings_streaming">推流</string>
-    <string name="settings_battery">忽略电池优化</string>
-    <string name="settings_battery_exempt">已允许后台运行，无需重复设置</string>
-    <string name="settings_battery_optimized">未优化 · 长时间息屏推流可能被系统中断，屏幕源必断</string>
-    <string name="battery_warning_title">建议忽略电池优化</string>
-    <string name="battery_warning_body">设置后除屏幕源外，其他源可继续在后台推流</string>
-    <string name="battery_warning_action">去设置</string>
-    <string name="battery_warning_dismiss">不再提示</string>
-    <string name="settings_notifications">通知</string>
-    <string name="settings_notifications_on">已允许 · 推流时显示状态与停止按钮</string>
-    <string name="settings_notifications_off">未允许 · 前台服务通知会被隐藏，推流中看不到停止按钮</string>
-    <string name="settings_about">关于</string>
-    <string name="settings_version">版本</string>
-    <string name="settings_engine">推流内核</string>
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_interface">Interface</string>
+    <string name="language_zh">中文</string>
+    <string name="language_en">English</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">Follow system</string>
+    <string name="settings_streaming">Streaming</string>
+    <string name="settings_battery">Ignore battery optimization</string>
+    <string name="settings_battery_exempt">Background running allowed — no further action needed</string>
+    <string name="settings_battery_optimized">Not optimized · long screen-off sessions may be interrupted; the screen source always stops</string>
+    <string name="battery_warning_title">Battery optimization is recommended</string>
+    <string name="battery_warning_body">Once enabled, every source except screen keeps streaming in the background</string>
+    <string name="battery_warning_action">Open settings</string>
+    <string name="battery_warning_dismiss">Do not show again</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">Allowed · status and stop button are shown while streaming</string>
+    <string name="settings_notifications_off">Not allowed · the foreground notification is hidden, so the stop button will not be visible</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_engine">Streaming engine</string>
     <string name="settings_engine_value">RootEncoder 2.8.2 · Apache-2.0</string>
-    <string name="settings_licenses">开源许可</string>
-    <string name="settings_licenses_value">查看第三方组件与协议</string>
-    <string name="settings_licenses_body">AndroidX · Apache-2.0\nKotlin / Coroutines · Apache-2.0\nJetpack Compose / Material 3 · Apache-2.0\nRootEncoder 2.8.2 · Apache-2.0\nMaterial Icons · Apache-2.0\n应用图标 · icons8.com（免费授权，保留出处）</string>
-    <string name="settings_privacy">隐私说明</string>
-    <string name="settings_privacy_value">不收集任何数据；配置仅保存在本机，推流内容直接发送到你填写的服务器</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_licenses_value">View third-party components and licenses</string>
+    <string name="settings_licenses_body">AndroidX · Apache-2.0\nKotlin / Coroutines · Apache-2.0\nJetpack Compose / Material 3 · Apache-2.0\nRootEncoder 2.8.2 · Apache-2.0\nMaterial Icons · Apache-2.0\nApp icon · icons8.com (free license, attribution kept)</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_value">No data is collected; settings stay on this device and the stream goes straight to the server you configure</string>
     <string name="settings_copyright">© 2026 YHS</string>
 
-    <!-- 通知 -->
-    <string name="channel_stream_status">推流状态</string>
-    <string name="channel_stream_status_desc">显示推流状态与停止按钮</string>
-    <string name="notification_video_title">正在推流</string>
-    <string name="notification_audio_title">正在推送音频</string>
-    <string name="notification_action_stop">停止</string>
-    <string name="notification_connecting">正在连接服务器…</string>
-    <string name="notification_reconnecting">连接中断，正在重试…</string>
-    <string name="notification_preparing">准备中…</string>
+    <!-- Notifications -->
+    <string name="channel_stream_status">Streaming status</string>
+    <string name="channel_stream_status_desc">Shows streaming status and a stop button</string>
+    <string name="notification_video_title">Streaming</string>
+    <string name="notification_audio_title">Streaming audio</string>
+    <string name="notification_action_stop">Stop</string>
+    <string name="notification_connecting">Connecting to server…</string>
+    <string name="notification_reconnecting">Connection lost, retrying…</string>
+    <string name="notification_preparing">Preparing…</string>
     <string name="notification_live">%1$s · %2$s</string>
 
-    <!-- 提示 -->
-    <string name="toast_projection_cancelled">已取消投屏授权</string>
-    <string name="toast_service_not_ready">推流服务尚未就绪</string>
-    <string name="toast_no_battery_settings">当前系统没有电池优化设置入口</string>
-    <string name="toast_no_notification_settings">当前系统没有通知设置入口</string>
-    <string name="error_missing_server">请填写服务器地址</string>
-    <string name="error_bad_scheme">地址需以 rtmp:// 或 rtmps:// 开头</string>
-    <string name="error_whitespace">地址不能包含空格</string>
-    <string name="error_nothing_enabled">视频与音频至少要开启一项</string>
-    <string name="picked">已选择</string>
-    <string name="error_screen_needs_projection">屏幕推流需要投屏授权</string>
-    <string name="error_video_encoder">视频编码器初始化失败，请换一个更小的分辨率</string>
-    <string name="error_audio_encoder">音频编码器初始化失败</string>
-    <string name="error_prepare">准备失败</string>
-    <string name="error_start">推流启动失败</string>
-    <string name="error_auth">服务器鉴权失败</string>
-    <string name="error_projection_stopped">投屏已结束，直播已停止</string>
-    <string name="error_connection">连接失败：%1$s</string>
-    <string name="error_source_switch">切换视频源失败</string>
-    <string name="error_source_switch_reason">切换视频源失败：%1$s</string>
-    <string name="error_audio_switch">切换音频源失败</string>
-    <string name="error_audio_switch_reason">切换音频源失败：%1$s</string>
+    <!-- Toasts and errors -->
+    <string name="toast_projection_cancelled">Screen-capture permission cancelled</string>
+    <string name="toast_service_not_ready">Streaming service is not ready yet</string>
+    <string name="toast_no_battery_settings">No battery optimization settings on this device</string>
+    <string name="toast_no_notification_settings">No notification settings on this device</string>
+    <string name="error_missing_server">Enter the server URL</string>
+    <string name="error_bad_scheme">The URL must start with rtmp:// or rtmps://</string>
+    <string name="error_whitespace">The URL cannot contain spaces</string>
+    <string name="error_nothing_enabled">Enable video or audio</string>
+    <string name="picked">Selected</string>
+    <string name="error_screen_needs_projection">Screen streaming requires screen-capture permission</string>
+    <string name="error_video_encoder">Video encoder failed to initialize — try a smaller resolution</string>
+    <string name="error_audio_encoder">Audio encoder failed to initialize</string>
+    <string name="error_prepare">Failed to prepare</string>
+    <string name="error_start">Failed to start streaming</string>
+    <string name="error_auth">Server authentication failed</string>
+    <string name="error_projection_stopped">Screen capture ended, streaming stopped</string>
+    <string name="error_connection">Connection failed: %1$s</string>
+    <string name="error_source_switch">Failed to switch video source</string>
+    <string name="error_source_switch_reason">Failed to switch video source: %1$s</string>
+    <string name="error_audio_switch">Failed to switch audio source</string>
+    <string name="error_audio_switch_reason">Failed to switch audio source: %1$s</string>
 </resources>

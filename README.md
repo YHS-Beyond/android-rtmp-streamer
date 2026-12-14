@@ -1,8 +1,9 @@
-# RTMP 推流（Android）
+# RTMP Streamer（Android）
 
 把手机变成 RTMP 推流源：相机或屏幕作为画面，麦克风 / 系统声音作为音频，推到自建或第三方 RTMP 服务器（MediaMTX、SRS、B 站、抖音等）。
 
 界面用 Jetpack Compose + Material 3 编写，支持深色 / 浅色 / 跟随系统主题。
+界面支持中文 / English，默认中文；Android 13 及以上通过系统的应用语言设置切换。
 
 ## 功能
 

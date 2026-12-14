@@ -1,4 +1,4 @@
-﻿import java.util.Properties
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -85,7 +85,7 @@ dependencies {
  * 方便直接发给别人（原产物仍在 app/build/outputs/apk/release/）。
  * 名称在配置阶段算好（String），避免 configuration cache 无法序列化脚本对象。
  */
-val distApkName = "RTMP-v${android.defaultConfig.versionName}.apk"
+val distApkName = "RTMP-Streamer-v${android.defaultConfig.versionName}.apk"
 val distDir = rootProject.layout.projectDirectory.dir("dist")
 
 val distRelease = tasks.register<Copy>("distRelease") {

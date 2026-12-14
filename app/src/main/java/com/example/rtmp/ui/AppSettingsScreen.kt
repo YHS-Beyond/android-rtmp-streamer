@@ -1,5 +1,6 @@
 package com.example.rtmp.ui
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,9 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -35,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.rtmp.R
@@ -45,16 +44,25 @@ import com.example.rtmp.data.ThemeMode
 @Composable
 fun AppSettingsScreen(
     themeMode: ThemeMode,
-    onThemeMode: (ThemeMode) -> Unit,
     batteryExempt: Boolean,
     notificationsEnabled: Boolean,
     onOpenBatterySettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onOpenLanguage: () -> Unit,
+    onOpenTheme: () -> Unit,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
     var showLicenses by remember { mutableStateOf(false) }
     val licenses = stringResource(R.string.settings_licenses_body).split("\n")
+    val configuration = LocalConfiguration.current
+    val currentLocale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        configuration.locales[0]
+    } else {
+        @Suppress("DEPRECATION")
+        configuration.locale
+    }
+    val appLanguage = currentLocale.language
     Scaffold(
         topBar = {
             TopAppBar(
@@ -78,22 +86,26 @@ fun AppSettingsScreen(
                 .padding(horizontal = 16.dp),
         ) {
             Spacer(Modifier.height(8.dp))
-            SettingsSectionTitle(stringResource(R.string.settings_theme))
-            Spacer(Modifier.height(8.dp))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val modes = listOf(
-                    ThemeMode.LIGHT to R.string.theme_light,
-                    ThemeMode.SYSTEM to R.string.theme_system,
-                    ThemeMode.DARK to R.string.theme_dark,
-                )
-                modes.forEachIndexed { index, (mode, labelRes) ->
-                    SegmentedButton(
-                        selected = themeMode == mode,
-                        onClick = { onThemeMode(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                    ) { Text(stringResource(labelRes)) }
-                }
-            }
+            SettingsSectionTitle(stringResource(R.string.settings_interface))
+            SettingRow(
+                title = stringResource(R.string.settings_language),
+                subtitle = stringResource(
+                    if (appLanguage.startsWith("zh")) R.string.language_zh
+                    else R.string.language_en,
+                ),
+                onClick = onOpenLanguage,
+            )
+            SettingRow(
+                title = stringResource(R.string.settings_theme),
+                subtitle = stringResource(
+                    when (themeMode) {
+                        ThemeMode.LIGHT -> R.string.theme_light
+                        ThemeMode.DARK -> R.string.theme_dark
+                        ThemeMode.SYSTEM -> R.string.theme_system
+                    },
+                ),
+                onClick = onOpenTheme,
+            )
 
             Spacer(Modifier.height(24.dp))
             SettingsSectionTitle(stringResource(R.string.settings_streaming))

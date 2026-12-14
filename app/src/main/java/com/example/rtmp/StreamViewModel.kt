@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.example.rtmp.data.AppSettings
+import com.example.rtmp.data.AppLanguage
 import com.example.rtmp.data.ThemeMode
 
 /**
@@ -24,6 +25,9 @@ class StreamViewModel(application: Application) : AndroidViewModel(application) 
     var batteryTipDismissed by mutableStateOf(settings.batteryTipDismissed())
         private set
 
+    var language by mutableStateOf(settings.language())
+        private set
+
     fun selectThemeMode(mode: ThemeMode) {
         if (themeMode == mode) return
         themeMode = mode
@@ -33,6 +37,12 @@ class StreamViewModel(application: Application) : AndroidViewModel(application) 
     fun dismissBatteryTip() {
         batteryTipDismissed = true
         settings.setBatteryTipDismissed(true)
+    }
+
+    fun selectLanguage(value: AppLanguage) {
+        if (language == value) return
+        language = value
+        settings.saveLanguage(value)
     }
 
     override fun onCleared() {
