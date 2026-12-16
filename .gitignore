@@ -11,4 +11,5 @@ keystore.properties
 *.jks
 *.keystore
 .workbuddy/
+.dsh/
 dist/

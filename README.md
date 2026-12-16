@@ -42,7 +42,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 cp keystore.properties.example keystore.properties   # 填写路径、密码、alias
 ./gradlew assembleRelease
 # 产物：app/build/outputs/apk/release/app-release.apk
-#       dist/RTMP-v<versionName>.apk（固定名，可直接分发）
+#       dist/RTMP-Streamer-v<versionName>.apk（固定名，可直接分发）
 
 # 测试与静态检查
 ./gradlew testDebugUnitTest lintDebug
