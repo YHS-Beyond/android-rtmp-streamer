@@ -25,6 +25,8 @@
     <string name="label_stream_key">串流密钥</string>
     <string name="stream_key_show">显示密钥</string>
     <string name="stream_key_hide">隐藏密钥</string>
+    <string name="endpoint_history_show">最近使用的地址</string>
+    <string name="endpoint_history_remove">从历史中删除</string>
 
     <!-- 视频 -->
     <string name="section_video">视频</string>
@@ -126,7 +128,7 @@
     <string name="toast_no_battery_settings">当前系统没有电池优化设置入口</string>
     <string name="toast_no_notification_settings">当前系统没有通知设置入口</string>
     <string name="error_missing_server">请填写服务器地址</string>
-    <string name="error_bad_scheme">地址需以 rtmp:// 或 rtmps:// 开头</string>
+    <string name="error_bad_scheme">地址需以 rtmp:// 开头</string>
     <string name="error_whitespace">地址不能包含空格</string>
     <string name="error_nothing_enabled">视频与音频至少要开启一项</string>
     <string name="picked">已选择</string>

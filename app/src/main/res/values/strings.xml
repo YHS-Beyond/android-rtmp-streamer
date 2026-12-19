@@ -25,6 +25,8 @@
     <string name="label_stream_key">Stream key</string>
     <string name="stream_key_show">Show stream key</string>
     <string name="stream_key_hide">Hide stream key</string>
+    <string name="endpoint_history_show">Recent server addresses</string>
+    <string name="endpoint_history_remove">Remove from history</string>
 
     <!-- Video -->
     <string name="section_video">Video</string>
@@ -126,7 +128,7 @@
     <string name="toast_no_battery_settings">No battery optimization settings on this device</string>
     <string name="toast_no_notification_settings">No notification settings on this device</string>
     <string name="error_missing_server">Enter the server URL</string>
-    <string name="error_bad_scheme">The URL must start with rtmp:// or rtmps://</string>
+    <string name="error_bad_scheme">The URL must start with rtmp://</string>
     <string name="error_whitespace">The URL cannot contain spaces</string>
     <string name="error_nothing_enabled">Enable video or audio</string>
     <string name="picked">Selected</string>

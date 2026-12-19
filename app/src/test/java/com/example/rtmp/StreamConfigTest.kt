@@ -41,6 +41,29 @@ class StreamConfigTest {
     @Test
     fun `validation rejects blank server`() {
         assertEquals(ConfigError.MISSING_SERVER, StreamConfig().validationError())
+        assertEquals(ConfigError.MISSING_SERVER, StreamConfig(serverUrl = "").validationError())
+    }
+
+    @Test
+    fun `validation rejects the scheme alone`() {
+        assertEquals(ConfigError.MISSING_SERVER, StreamConfig(serverUrl = "rtmp://").validationError())
+        assertEquals(
+            ConfigError.MISSING_SERVER,
+            StreamConfig(serverUrl = "rtmp:///").validationError(),
+        )
+    }
+
+    @Test
+    fun `validation rejects a scheme other than rtmp`() {
+        assertEquals(
+            ConfigError.BAD_SCHEME,
+            StreamConfig(serverUrl = "rtmps://host/live").validationError(),
+        )
+    }
+
+    @Test
+    fun `validation accepts an address typed after the scheme`() {
+        assertNull(StreamConfig(serverUrl = "rtmp://192.168.1.172:1935/phone").validationError())
     }
 
     @Test

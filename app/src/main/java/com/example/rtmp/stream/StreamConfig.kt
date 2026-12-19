@@ -31,14 +31,22 @@ data class StreamConfig(
 
     fun validationError(): ConfigError? = when {
         serverUrl.isBlank() -> ConfigError.MISSING_SERVER
-        !serverUrl.startsWith("rtmp://") && !serverUrl.startsWith("rtmps://") ->
-            ConfigError.BAD_SCHEME
+        !serverUrl.startsWith(SCHEME) -> ConfigError.BAD_SCHEME
         serverUrl.any { it.isWhitespace() } -> ConfigError.WHITESPACE
+        addressWithoutScheme().isBlank() -> ConfigError.MISSING_SERVER
         !videoEnabled && !audio.anyEnabled -> ConfigError.NOTHING_ENABLED
         else -> null
     }
 
+    /** The URL minus its scheme and trailing slashes; blank when only the scheme is filled in. */
+    private fun addressWithoutScheme(): String = serverUrl.trim()
+        .removePrefix(SCHEME)
+        .trim('/')
+
     companion object {
+        /** The only scheme this app supports. */
+        const val SCHEME = "rtmp://"
+
         fun buildEndpoint(server: String, key: String): String {
             val base = server.trim().trimEnd('/')
             val stream = key.trim().trimStart('/')

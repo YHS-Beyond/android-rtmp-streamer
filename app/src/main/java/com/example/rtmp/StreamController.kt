@@ -3,6 +3,9 @@ package com.example.rtmp
 import android.content.Context
 import android.view.Surface
 import com.example.rtmp.data.ConfigStore
+import com.example.rtmp.data.EndpointHistory
+import com.example.rtmp.data.EndpointHistoryStore
+import com.example.rtmp.data.SavedEndpoint
 import com.example.rtmp.stream.AudioToggles
 import com.example.rtmp.stream.AntiBanding
 import com.example.rtmp.stream.DeviceCapabilities
@@ -35,10 +38,14 @@ import kotlinx.coroutines.cancel
 class StreamController(private val context: Context) {
 
     private val store = ConfigStore(context)
+    private val endpointStore = EndpointHistoryStore(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _config = MutableStateFlow(store.load())
     val config: StateFlow<StreamConfig> = _config.asStateFlow()
+
+    private val _endpointHistory = MutableStateFlow(endpointStore.load())
+    val endpointHistory: StateFlow<List<SavedEndpoint>> = _endpointHistory.asStateFlow()
 
     private val _capabilities = MutableStateFlow<DeviceCapabilities?>(null)
     val capabilities: StateFlow<DeviceCapabilities?> = _capabilities.asStateFlow()
@@ -126,7 +133,39 @@ class StreamController(private val context: Context) {
         _engine.value?.detachPreview()
     }
 
-    fun start(): Boolean = _engine.value?.start() ?: false
+    fun start(): Boolean {
+        val started = _engine.value?.start() ?: false
+        if (started) {
+            val current = _config.value
+            rememberEndpoint(SavedEndpoint(current.serverUrl, current.streamKey))
+        }
+        return started
+    }
+
+    /** Fills both server fields from a remembered entry and promotes it to the front. */
+    fun applyEndpoint(endpoint: SavedEndpoint) {
+        updateConfig { it.copy(serverUrl = endpoint.serverUrl, streamKey = endpoint.streamKey) }
+        rememberEndpoint(endpoint)
+    }
+
+    /** Writes just the scheme, so the user can type host and path after it. */
+    fun applyScheme() {
+        updateConfig { it.copy(serverUrl = StreamConfig.SCHEME) }
+    }
+
+    fun removeEndpoint(serverUrl: String) {
+        val updated = EndpointHistory.remove(_endpointHistory.value, serverUrl)
+        if (updated == _endpointHistory.value) return
+        _endpointHistory.value = updated
+        endpointStore.save(updated)
+    }
+
+    private fun rememberEndpoint(endpoint: SavedEndpoint) {
+        val updated = EndpointHistory.record(_endpointHistory.value, endpoint)
+        if (updated == _endpointHistory.value) return
+        _endpointHistory.value = updated
+        endpointStore.save(updated)
+    }
 
     fun stop() {
         _engine.value?.stop()

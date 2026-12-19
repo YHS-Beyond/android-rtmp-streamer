@@ -81,7 +81,7 @@ dependencies {
 }
 
 /**
- * 固定文件名的发布包：assembleRelease 结束后复制到 dist/RTMP-v<版本号>.apk，
+ * 固定文件名的发布包：assembleRelease 结束后复制到 dist/RTMP-Streamer-v<版本号>.apk，
  * 方便直接发给别人（原产物仍在 app/build/outputs/apk/release/）。
  * 名称在配置阶段算好（String），避免 configuration cache 无法序列化脚本对象。
  */
