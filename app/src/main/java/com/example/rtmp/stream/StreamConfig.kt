@@ -19,11 +19,13 @@ data class StreamConfig(
     val audioBitrate: Int = 128_000,
     val retries: Int = 10,
 ) {
-    /** The app always streams in portrait; the encoder gets the landscape base size rotated by 90°. */
-    val rotation: Int get() = 90
+    val isScreen: Boolean get() = videoSource == VideoSourceType.SCREEN
 
-    val outputWidth: Int get() = height
-    val outputHeight: Int get() = width
+    /** Cameras stream portrait (frames rotated 90°); screen capture fills the chosen canvas. */
+    val rotation: Int get() = if (isScreen) 0 else 90
+
+    val outputWidth: Int get() = if (isScreen) width else height
+    val outputHeight: Int get() = if (isScreen) height else width
 
     fun endpoint(): String = buildEndpoint(serverUrl, streamKey)
 

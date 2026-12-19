@@ -3,6 +3,8 @@ package com.example.rtmp
 import com.example.rtmp.stream.AudioToggles
 import com.example.rtmp.stream.ConfigError
 import com.example.rtmp.stream.StreamConfig
+import com.example.rtmp.stream.VideoSize
+import com.example.rtmp.stream.VideoSourceType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -76,10 +78,27 @@ class StreamConfigTest {
     }
 
     @Test
-    fun `stream output is always portrait`() {
-        val config = StreamConfig(serverUrl = "rtmp://h/l", width = 1920, height = 1080)
-        assertEquals(1080, config.outputWidth)
-        assertEquals(1920, config.outputHeight)
-        assertEquals(90, config.rotation)
+    fun `camera streams portrait while screen uses the chosen canvas`() {
+        val camera = StreamConfig(serverUrl = "rtmp://h/l", width = 1920, height = 1080)
+        assertEquals(1080, camera.outputWidth)
+        assertEquals(1920, camera.outputHeight)
+        assertEquals(90, camera.rotation)
+
+        val screen = StreamConfig(
+            serverUrl = "rtmp://h/l",
+            videoSource = VideoSourceType.SCREEN,
+            width = 2800,
+            height = 1280,
+        )
+        assertEquals(2800, screen.outputWidth)
+        assertEquals(1280, screen.outputHeight)
+        assertEquals(0, screen.rotation)
+    }
+
+    @Test
+    fun `video size label follows the stream orientation`() {
+        val size = VideoSize(width = 1920, height = 1080)
+        assertEquals("1080×1920", size.label(portrait = true))
+        assertEquals("1920×1080", size.label(portrait = false))
     }
 }

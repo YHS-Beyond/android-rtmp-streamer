@@ -16,8 +16,14 @@ object StreamOptions {
 
     fun defaultResolution(caps: DeviceCapabilities, source: VideoSourceType): VideoSize {
         val list = resolutions(caps, source)
-        return list.firstOrNull { minOf(it.width, it.height) <= 1080 }
-            ?: list.firstOrNull()
+        // Screen sizes come in both orientations; the default stays portrait, matching the UI.
+        val candidates = if (source == VideoSourceType.SCREEN) {
+            list.sortedBy { it.width > it.height }
+        } else {
+            list
+        }
+        return candidates.firstOrNull { minOf(it.width, it.height) <= 1080 }
+            ?: candidates.firstOrNull()
             ?: VideoSize(1280, 720, 30)
     }
 

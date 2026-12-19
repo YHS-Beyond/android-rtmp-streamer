@@ -25,6 +25,7 @@ import com.example.rtmp.stream.RtmpEngine
 import com.example.rtmp.stream.StreamConfig
 import com.example.rtmp.stream.StreamState
 import com.example.rtmp.stream.VideoSourceType
+import com.example.rtmp.util.AppLog
 import com.example.rtmp.util.formatBitrate
 import com.example.rtmp.util.formatDuration
 import com.example.rtmp.util.text
@@ -53,6 +54,7 @@ class StreamService : Service() {
     private var projection: MediaProjection? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var isForeground = false
+    private var appliedTypes = 0
     private var lastNotificationText = ""
     private var clientCount = 0
 
@@ -151,14 +153,21 @@ class StreamService : Service() {
     }
 
     private fun ensureForeground(types: Int) {
+        // Re-asserting an unchanged type is both pointless and, for mediaProjection, rejected by
+        // Android 14+ once the app is in the background.
+        if (isForeground && types == appliedTypes) return
         val config = engine.config.value
         val notification = buildNotification(engine.state.value, config, engine.stats.value)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, types)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+        val started = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, types)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        }.onFailure { AppLog.e(TAG, "startForeground failed (types=$types)", it) }.isSuccess
+        if (!started) return
         isForeground = true
+        appliedTypes = types
     }
 
     private fun stopForegroundCompat() {
@@ -170,6 +179,7 @@ class StreamService : Service() {
             stopForeground(true)
         }
         isForeground = false
+        appliedTypes = 0
         lastNotificationText = ""
     }
 
@@ -268,6 +278,7 @@ class StreamService : Service() {
         const val CHANNEL_ID = "stream_status"
         const val NOTIFICATION_ID = 42
         const val ACTION_STOP = "com.example.rtmp.action.STOP"
+        const val TAG = "StreamService"
 
     }
 }

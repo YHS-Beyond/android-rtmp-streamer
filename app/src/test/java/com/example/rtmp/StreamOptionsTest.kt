@@ -74,4 +74,19 @@ class StreamOptionsTest {
         assertEquals(AudioMode.MIC, AudioRouter.modeFor(AudioToggles(false, 1f, true, 1f)))
         assertEquals(AudioMode.NONE, AudioRouter.modeFor(AudioToggles(false, 1f, false, 1f)))
     }
+
+    @Test
+    fun `screen default stays portrait when both orientations are offered`() {
+        val mixed = caps.copy(
+            screen = listOf(
+                VideoSize(2800, 1280, 60),
+                VideoSize(1280, 2800, 60),
+                VideoSize(2100, 960, 60),
+                VideoSize(960, 2100, 60),
+            ),
+            encoder = EncoderCaps(7680, 7680, 60, 500_000..20_000_000),
+        )
+        val size = StreamOptions.defaultResolution(mixed, VideoSourceType.SCREEN)
+        assertTrue(size.height > size.width)
+    }
 }

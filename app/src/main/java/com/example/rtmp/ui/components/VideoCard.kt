@@ -84,6 +84,8 @@ internal fun VideoCard(
 
         val resolutions = capabilities?.let { StreamOptions.resolutions(it, config.videoSource) }.orEmpty()
         val current = resolutions.firstOrNull { it.width == config.width && it.height == config.height }
+        // Camera frames are rotated into portrait; a screen size is shown exactly as it is encoded.
+        val portrait = config.videoSource != VideoSourceType.SCREEN
         val resolutionPicker = if (capabilities != null) {
             val badgeMax = stringResource(R.string.resolution_badge_max)
             val badgeDefault = stringResource(R.string.resolution_badge_default)
@@ -97,7 +99,7 @@ internal fun VideoCard(
                 ),
                 options = resolutions.map { size ->
                     PickerOption(
-                        label = size.label(),
+                        label = size.label(portrait),
                         trailing = size.ratioLabel(),
                         badge = when {
                             size == resolutions.first() -> badgeMax
@@ -114,7 +116,7 @@ internal fun VideoCard(
         }
         ValueRow(
             stringResource(R.string.label_resolution),
-            current?.label() ?: "${config.outputWidth}×${config.outputHeight}",
+            current?.label(portrait) ?: "${config.outputWidth}×${config.outputHeight}",
             enabled = !streaming && resolutionPicker != null,
         ) { resolutionPicker?.let(onPicker) }
 

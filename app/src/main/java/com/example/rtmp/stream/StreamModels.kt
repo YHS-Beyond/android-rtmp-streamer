@@ -22,8 +22,8 @@ data class AudioToggles(
 data class VideoSize(val width: Int, val height: Int, val maxFps: Int = 30) {
     val area: Int get() = width * height
 
-    /** Size as it appears in the (always portrait) stream. */
-    fun label(): String = "${height}×${width}"
+    /** Size as it appears in the stream: cameras stream portrait, screen capture uses the chosen canvas. */
+    fun label(portrait: Boolean): String = if (portrait) "${height}×${width}" else "${width}×${height}"
 
     fun ratioLabel(): String {
         val g = gcd(width, height)

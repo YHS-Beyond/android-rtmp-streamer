@@ -3,9 +3,12 @@ package com.example.rtmp.stream
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.hardware.display.DisplayManager
 import android.media.MediaCodecList
 import android.os.Build
+import android.util.DisplayMetrics
 import android.util.Size
+import android.view.Display
 import android.view.WindowManager
 import com.pedro.encoder.input.sources.video.Camera2Source
 import com.pedro.encoder.input.video.CameraHelper
@@ -126,27 +129,34 @@ data class DeviceCapabilities(
             )
         }
 
+        /**
+         * Screen sizes in both orientations, so the stream can be framed for portrait or landscape
+         * content regardless of how the phone is held when streaming starts. The encoded canvas is
+         * fixed for the whole session: screen capture cannot change resolution without dropping the
+         * MediaProjection token.
+         */
         @Suppress("DEPRECATION")
         private fun screenSizes(context: Context, encoder: EncoderCaps): List<VideoSize> {
-            val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            val bounds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                wm.currentWindowMetrics.bounds
+            val display = context.getSystemService(DisplayManager::class.java)
+                ?.getDisplay(Display.DEFAULT_DISPLAY)
+            val metrics = DisplayMetrics()
+            if (display != null) {
+                display.getRealMetrics(metrics)
             } else {
-                android.graphics.Point().also { wm.defaultDisplay.getRealSize(it) }
-                    .let { android.graphics.Rect(0, 0, it.x, it.y) }
+                val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                wm.defaultDisplay.getRealMetrics(metrics)
             }
-            val longSide = maxOf(bounds.width(), bounds.height())
-            val shortSide = minOf(bounds.width(), bounds.height())
+            val longSide = maxOf(metrics.widthPixels, metrics.heightPixels)
+            val shortSide = minOf(metrics.widthPixels, metrics.heightPixels)
             return listOf(1f, 0.75f, 0.5f, 0.375f)
-                .map { scale ->
-                    VideoSize(
-                        width = (longSide * scale).toInt() / 2 * 2,
-                        height = (shortSide * scale).toInt() / 2 * 2,
-                        maxFps = 60,
-                    )
+                .flatMap { scale ->
+                    val long = (longSide * scale).toInt() / 2 * 2
+                    val short = (shortSide * scale).toInt() / 2 * 2
+                    listOf(VideoSize(long, short, 60), VideoSize(short, long, 60))
                 }
                 .filter { it.width in 2..encoder.maxWidth && it.height in 2..encoder.maxHeight }
                 .distinctBy { it.width to it.height }
+                .sortedByDescending { it.area }
         }
     }
 }
